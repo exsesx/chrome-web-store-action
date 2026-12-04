@@ -1,0 +1,36 @@
+name: Chrome Web Store upload
+description: Upload an extension package to the Chrome Web Store, optionally submit it for review, or report the item's status
+author: exsesx
+branding:
+  icon: upload-cloud
+  color: blue
+
+inputs:
+  service-account-json:
+    description: JSON key of the Google Cloud service account linked to the Chrome Web Store publisher
+    required: true
+  publisher-id:
+    description: Publisher ID from the Developer Dashboard
+    required: true
+  extension-id:
+    description: The item's 32-character store ID
+    required: true
+  zip:
+    description: Path to the package to upload; required unless status-only is true
+    required: false
+  publish:
+    description: Submit the uploaded version for review
+    required: false
+    default: "false"
+  status-only:
+    description: Only report the item's store status; upload nothing
+    required: false
+    default: "false"
+
+outputs:
+  state:
+    description: UPLOADED after an upload, the submission state after publishing, or the item's revision state with status-only
+
+runs:
+  using: node24
+  main: main.js

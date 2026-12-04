@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
+
+      - run: bun test
+
+      # Runs the action as consumers do, on GitHub's Node runtime, with a key it must reject.
+      - name: Run the action with an invalid key
+        id: invalid
+        continue-on-error: true
+        uses: ./
+        with:
+          service-account-json: not-a-key
+          publisher-id: test-publisher
+          extension-id: test-item
+          status-only: true
+
+      - name: Expect the action to have failed
+        if: steps.invalid.outcome != 'failure'
+        run: exit 1
